@@ -256,3 +256,21 @@ def test_written_file_is_valid_json(store, tmp_path):
     loaded = json.loads(path.read_text(encoding="utf-8"))
     assert loaded["generatedAt"] == "2026-11-14T00:00:00+00:00"
     assert loaded["matchups"]["top:86:122"] == {"games": 1, "wins": 1}
+
+
+def test_filters_by_min_tier_and_restores_the_table(store):
+    """Je Elo-Stufe nur Matches, die über Spieler dieser Stufe oder höher gefunden wurden; ohne Angabe Master+."""
+    for index, tier in enumerate(["EMERALD III", "DIAMOND I", "MASTER", "CHALLENGER", None]):
+        match = make_match(f"T{index}", blue=(GAREN, 2, 3, 4, 5), red=(DARIUS, 7, 8, 9, 10))
+        assert store.save(parse_match(match, seed_tier=tier))
+    games = {
+        tier: build_export(store, min_games=1, min_tier=tier)["matchups"]["top:86:122"]["games"]
+        for tier in ("emerald", "diamond", "master")
+    }
+    assert games == {"emerald": 5, "diamond": 4, "master": 3}
+    data = build_export(store, min_games=1, min_tier="diamond")
+    assert data["minTier"] == "diamond" and data["matches"] == 4
+    # Die verdeckende Sicht ist danach wieder weg: Export ohne Stufe sieht alle Matches
+    everything = build_export(store, min_games=1)
+    assert everything["minTier"] is None and everything["matches"] == 5
+    assert store.con.execute("SELECT count(*) FROM matches").fetchone()[0] == 5

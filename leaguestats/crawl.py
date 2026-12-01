@@ -1,8 +1,15 @@
 """Matches von Spielern aus der Rangliste laden.
 
-Ablauf: Spieler der gewählten Tiers aus League-V4 holen, zufällig mischen, je Spieler die letzten
-Ranked-Solo-Matches abfragen und unbekannte Matches speichern, bis das Ziel erreicht ist.
-PUUIDs bleiben nur im Speicher; die Datenbank enthält keine Spieler.
+Ablauf: Spieler der gewählten Tiers aus League-V4 holen, je Elo-Stufe (Emerald, Diamond, Master+) mischen und
+abwechselnd besuchen, je Spieler die letzten Ranked-Solo-Matches abfragen und unbekannte Matches speichern, bis das
+Ziel erreicht ist. PUUIDs bleiben nur im Speicher; die Datenbank enthält keine Spieler. Über welche Stufe ein Match
+gefunden wurde, steht in `matches.seed_tier`; danach trennt der Export (`--min-tier`).
+
+Warum abwechselnd: In Master+ kennen wir nach ein paar Tagen fast jedes Spiel; jede Matchlisten-Anfrage bringt dort
+kaum Neues (am 01.12.2026 ≈ 0,05 neue Matches je Anfrage). Abwechselnd bekommt jede Stufe gleich viele Besuche, die
+Anfragen fließen also vor allem dahin, wo es noch Spiele zu finden gibt. Mit 100 Matches je Abfrage (statt 20) reicht
+es, einen Master-Spieler alle paar Tage zu besuchen. Emerald und Diamond haben zu viele Spieler für eine Liste; der
+Crawler zieht dort je Lauf zufällige Seiten der Rangliste (`PAGE_SPREAD`).
 
 Pool-Stichproben (`mastery_rate`): Bei einem Teil der gespeicherten Matches holt der Crawler die Masterys eines
 zufälligen Teilnehmers und speichert nur, wie viele Champions seiner Rolle 80 % seiner Punkte in dieser Rolle
@@ -27,6 +34,11 @@ from .store import Store
 
 TIERS = ("CHALLENGER", "GRANDMASTER", "MASTER", "DIAMOND", "EMERALD", "PLATINUM", "GOLD", "SILVER", "BRONZE", "IRON")
 DIVISIONS = ("I", "II", "III", "IV")
+#: Matches je Spieler und Abfrage; 100 ist das Maximum von Match-V5 und kostet dasselbe wie 20.
+MATCHES_PER_PLAYER = 100
+#: Seiten der Rangliste je Division (à 205 Spieler), aus denen der Crawler je Lauf zufällig wählt.
+PAGE_SPREAD = 15
+DEFAULT_TIERS = "challenger,grandmaster,master,diamond,emerald"
 
 
 class Api(Protocol):
@@ -54,12 +66,22 @@ def parse_tiers(value: str) -> list[str]:
     return tiers
 
 
-def seed_players(api: Api, tiers: list[str], pages_per_division: int = 2) -> dict[str, LadderEntry]:
+def seed_players(
+    api: Api,
+    tiers: list[str],
+    pages_per_division: int = 2,
+    *,
+    page_spread: int = 1,
+    rng: random.Random | None = None,
+) -> dict[str, LadderEntry]:
     """PUUID → Platz in der Rangliste (Reihenfolge wie geladen).
 
     Dient zweimal: als Startpunkte für den Crawl und, um Spielern in gefundenen Matches ihr Tier und
     ihre LP zuzuordnen, ohne zusätzliche Anfrage. Die PUUIDs bleiben dabei nur im Arbeitsspeicher.
+    `page_spread` > `pages_per_division`: zufällige Seiten aus den ersten `page_spread` (je Lauf andere Spieler);
+    ist eine Seite leer (Division kleiner), dafür Seite 1.
     """
+    rng = rng or random.Random()
     players: dict[str, LadderEntry] = {}
     for tier in tiers:
         if tier in APEX_LEAGUES:
@@ -68,8 +90,17 @@ def seed_players(api: Api, tiers: list[str], pages_per_division: int = 2) -> dic
         else:
             entries = []
             for division in DIVISIONS:
-                for page in range(1, pages_per_division + 1):
+                if page_spread > pages_per_division:
+                    pages = sorted(rng.sample(range(1, page_spread + 1), pages_per_division))
+                else:
+                    pages = list(range(1, pages_per_division + 1))
+                for page in pages:
                     batch = api.league_entries(tier, division, page) or []
+                    if not batch and page > 1 and 1 not in pages:
+                        # Division hat weniger Seiten: dann eben die erste (die höheren sind auch leer)
+                        batch = api.league_entries(tier, division, 1) or []
+                        entries.extend({**entry, "tier": tier, "rank": entry.get("rank", division)} for entry in batch)
+                        break
                     entries.extend({**entry, "tier": tier, "rank": entry.get("rank", division)} for entry in batch)
                     if not batch:
                         break
@@ -88,7 +119,8 @@ def crawl(
     max_matches: int,
     days: int = 14,
     timelines: bool = False,
-    matches_per_player: int = 20,
+    matches_per_player: int = MATCHES_PER_PLAYER,
+    page_spread: int = PAGE_SPREAD,
     log: Callable[[str], None] = print,
     rng: random.Random | None = None,
     now: Callable[[], float] = time.time,
@@ -99,9 +131,8 @@ def crawl(
     result = CrawlResult()
     rng = rng or random.Random()
     shares = store.role_shares() if mastery_rate > 0 else {}
-    ladder = seed_players(api, tiers)
-    players = list(ladder)
-    rng.shuffle(players)
+    ladder = seed_players(api, tiers, page_spread=page_spread, rng=rng)
+    players = interleave_stages(ladder, rng)
     result.players = len(players)
     log(f"{len(players)} Spieler aus {', '.join(t.lower() for t in tiers)} gefunden.")
 
@@ -149,6 +180,26 @@ def crawl(
             if on_saved:
                 on_saved(result.saved)
     return result
+
+
+def stage_of(tier: str | None) -> str:
+    """Elo-Stufe eines Tier-Etiketts ("DIAMOND II" → "DIAMOND"); Challenger und Grandmaster zählen zu Master."""
+    name = (tier or "MASTER").split(" ")[0].upper()
+    return "MASTER" if name in APEX_LEAGUES else name
+
+
+def interleave_stages(ladder: dict[str, LadderEntry], rng: random.Random) -> list[str]:
+    """Spieler je Elo-Stufe gemischt, die Stufen abwechselnd (Emerald, Diamond, Master, Emerald, …)."""
+    groups: dict[str, list[str]] = {}
+    for puuid, entry in ladder.items():
+        groups.setdefault(stage_of(entry.tier), []).append(puuid)
+    for group in groups.values():
+        rng.shuffle(group)
+    ordered: list[str] = []
+    lists = list(groups.values())
+    for index in range(max((len(group) for group in lists), default=0)):
+        ordered.extend(group[index] for group in lists if index < len(group))
+    return ordered
 
 
 #: Ein Champion gehört zum Pool einer Rolle, wenn er mindestens so oft in dieser Rolle gespielt wird.

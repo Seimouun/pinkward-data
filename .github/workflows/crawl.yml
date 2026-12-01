@@ -112,7 +112,9 @@ jobs:
       - name: Aufräumen, exportieren, Snapshot schreiben
         run: |
           python -m leaguestats prune --keep-patches 3
-          python -m leaguestats export --out dist/matchups.json
+          python -m leaguestats export --min-tier emerald --out dist/matchups.json
+          python -m leaguestats export --min-tier diamond --out dist/matchups-diamond.json
+          python -m leaguestats export --min-tier master --out dist/matchups-master.json
           python -m leaguestats snapshot dist/snapshot
           python -m leaguestats status
 
@@ -134,7 +136,7 @@ jobs:
           gh release view "$RELEASE_TAG" > /dev/null 2>&1 \
             || gh release create "$RELEASE_TAG" --title "Daten" --latest \
                  --notes "Wird automatisch vom Workflow aktualisiert: Parquet-Dateien (Rohdaten je Tabelle) und matchups.json (für die App)."
-          gh release upload "$RELEASE_TAG" dist/snapshot/*.parquet dist/matchups.json --clobber
+          gh release upload "$RELEASE_TAG" dist/snapshot/*.parquet dist/matchups*.json --clobber
 
       # GitHub pausiert Zeitpläne in öffentlichen Repos nach 60 Tagen ohne Commit.
       - name: Zeitplan wach halten

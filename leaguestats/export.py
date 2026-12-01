@@ -30,6 +30,11 @@ Format (gelesen von app/src/analysis/matchups.ts):
                                 vorgesetzt zu bekommen, und die schlimmsten Counter [Gegner, Punkte unter Erwartung].
                                 Aus allen gespeicherten Patches (Matchups ändern sich langsamer als die Stärke).
 
+Elo-Stufe (seit Export v5): `minTier` ist "emerald", "diamond", "master" oder null (alle Matches). Ein Match gehört
+zur Stufe des Spielers, über den der Crawler es gefunden hat (`matches.seed_tier`; ohne Angabe Master+, so wurde
+vor Dezember 2026 nur dort gecrawlt). Der Server exportiert je Stufe eine Datei (matchups.json = Emerald+,
+matchups-diamond.json, matchups-master.json).
+
 Die Lane-Differenzen stammen aus den Timeline-Schnappschüssen und erscheinen nur, wenn mindestens
 `min_games` Spiele des Matchups eine Timeline haben.
 """
@@ -293,6 +298,13 @@ HAVING count(*) >= ?
 ORDER BY 1, 2, 3
 """
 
+#: Elo-Stufen für `--min-tier`: alle Tiers ab dieser Stufe (Etikett in seed_tier: "EMERALD II", "MASTER" …).
+MIN_TIERS: dict[str, tuple[str, ...]] = {
+    "emerald": ("EMERALD", "DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"),
+    "diamond": ("DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"),
+    "master": ("MASTER", "GRANDMASTER", "CHALLENGER"),
+}
+
 # Seltene Duos fallen je Patch weg, damit die Datei klein bleibt; die App verlangt ohnehin mehr Spiele.
 DUO_MIN_GAMES = 3
 
@@ -308,10 +320,40 @@ def build_export(
     patches: int = 2,
     min_games: int = 20,
     min_minutes: int = DEFAULT_MIN_MINUTES,
+    min_tier: str | None = None,
     now: datetime | None = None,
 ) -> dict[str, Any]:
     """`min_minutes`: kürzere Spiele (Abbrüche, AFK, Aufgaben vor Minute 15) zählen nicht mit.
-    Gespeichert bleiben sie trotzdem; der Filter greift nur hier."""
+    Gespeichert bleiben sie trotzdem; der Filter greift nur hier.
+
+    `min_tier`: nur Matches dieser Elo-Stufe und darüber. Umgesetzt als temporäre Sicht `matches`, die die Tabelle
+    für die Dauer des Exports verdeckt; so bleiben alle Abfragen (auch blind.py) unverändert.
+    """
+    if min_tier is None:
+        return _build_export(store, patches, min_games, min_minutes, None, now)
+    if min_tier not in MIN_TIERS:
+        raise ValueError(f"Unbekannte Stufe {min_tier!r}, erlaubt: {', '.join(MIN_TIERS)}")
+    con = store.con
+    database = con.execute("SELECT current_database()").fetchone()[0]
+    tiers = ", ".join(f"'{tier}'" for tier in MIN_TIERS[min_tier])
+    con.execute(
+        f'CREATE OR REPLACE TEMP VIEW matches AS SELECT * FROM "{database}".main.matches '
+        f"WHERE split_part(coalesce(seed_tier, 'MASTER'), ' ', 1) IN ({tiers})"
+    )
+    try:
+        return _build_export(store, patches, min_games, min_minutes, min_tier, now)
+    finally:
+        con.execute("DROP VIEW IF EXISTS temp.main.matches")
+
+
+def _build_export(
+    store: Store,
+    patches: int,
+    min_games: int,
+    min_minutes: int,
+    min_tier: str | None,
+    now: datetime | None,
+) -> dict[str, Any]:
     selected = latest_patches(store, patches)
     data: dict[str, Any] = {
         "patches": selected,
@@ -319,6 +361,7 @@ def build_export(
         "matches": 0,
         "minGames": min_games,
         "minMinutes": min_minutes,
+        "minTier": min_tier,
         "matchups": {},
         "roles": {},
         "roleWins": {},

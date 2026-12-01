@@ -7,8 +7,8 @@ import time
 from pathlib import Path
 
 from .config import DEFAULT_DB, DEFAULT_EXPORT, PLATFORM_TO_REGION, load_settings, parse_platforms
-from .crawl import CrawlResult, crawl_platforms, parse_tiers
-from .export import DEFAULT_MIN_MINUTES, build_export, write_export
+from .crawl import DEFAULT_TIERS, CrawlResult, crawl_platforms, parse_tiers
+from .export import DEFAULT_MIN_MINUTES, MIN_TIERS, build_export, write_export
 from .riot_api import RiotApi
 from .store import Store
 
@@ -35,8 +35,8 @@ def main(argv: list[str] | None = None) -> int:
     crawl_cmd.add_argument("--days", type=int, default=14, help="nur Matches der letzten N Tage (Standard: 14)")
     crawl_cmd.add_argument(
         "--tiers",
-        default="challenger,grandmaster,master",
-        help="kommagetrennt, z. B. master,diamond (Standard: challenger,grandmaster,master)",
+        default=DEFAULT_TIERS,
+        help=f"kommagetrennt, z. B. master,diamond (Standard: {DEFAULT_TIERS})",
     )
     crawl_cmd.add_argument(
         "--timelines", action="store_true", help="auch Gold bei Minute 15 laden (doppelt so viele Anfragen)"
@@ -71,6 +71,12 @@ def main(argv: list[str] | None = None) -> int:
         help=f"kürzere Spiele nicht mitzählen (Standard: {DEFAULT_MIN_MINUTES})",
     )
     export_cmd.add_argument("--out", type=Path, default=DEFAULT_EXPORT)
+    export_cmd.add_argument(
+        "--min-tier",
+        choices=sorted(MIN_TIERS),
+        default=None,
+        help="nur Matches ab dieser Elo-Stufe (gefunden über Spieler dieser Stufe); Standard: alle",
+    )
 
     commands.add_parser("status", help="zeigen, was in der Datenbank liegt")
 
@@ -188,16 +194,22 @@ def run_crawl(args: argparse.Namespace) -> int:
 
 
 def export_to_app(
-    store: Store, out: Path, *, patches: int = 2, min_games: int = 20, min_minutes: int = DEFAULT_MIN_MINUTES
+    store: Store,
+    out: Path,
+    *,
+    patches: int = 2,
+    min_games: int = 20,
+    min_minutes: int = DEFAULT_MIN_MINUTES,
+    min_tier: str | None = None,
 ) -> bool:
     with store.lock:
-        data = build_export(store, patches=patches, min_games=min_games, min_minutes=min_minutes)
+        data = build_export(store, patches=patches, min_games=min_games, min_minutes=min_minutes, min_tier=min_tier)
     if not data["patches"]:
         print("Keine Matches in der Datenbank. Erst  python -m leaguestats crawl  ausführen.")
         return False
     write_export(data, out)
     print(
-        f"Export: {len(data['matchups'])} Matchups (mind. {min_games} Spiele) aus {data['matches']} Matches "
+        f"Export {data['minTier'] or 'alle'}: {len(data['matchups'])} Matchups (mind. {min_games} Spiele) aus {data['matches']} Matches "
         f"der Patches {', '.join(data['patches'])} → {out}"
     )
     return True
@@ -207,7 +219,12 @@ def run_export(args: argparse.Namespace) -> int:
     store = Store(args.db)
     try:
         ok = export_to_app(
-            store, args.out, patches=args.patches, min_games=args.min_games, min_minutes=args.min_minutes
+            store,
+            args.out,
+            patches=args.patches,
+            min_games=args.min_games,
+            min_minutes=args.min_minutes,
+            min_tier=args.min_tier,
         )
     finally:
         store.close()

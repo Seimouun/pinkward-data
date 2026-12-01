@@ -3,7 +3,8 @@ import random
 import pytest
 from factories import make_match
 
-from leaguestats.crawl import crawl, crawl_platforms, parse_tiers, seed_players
+from leaguestats.crawl import crawl, crawl_platforms, interleave_stages, parse_tiers, seed_players, stage_of
+from leaguestats.matches import LadderEntry
 
 
 class FakeApi:
@@ -16,6 +17,7 @@ class FakeApi:
         }
         self.match_calls: list[str] = []
         self.timeline_calls: list[str] = []
+        self.counts: list[int] = []
 
     def apex_league(self, tier):
         if tier != "CHALLENGER":
@@ -27,6 +29,7 @@ class FakeApi:
         return [{"puuid": f"{tier}-{division}"}] if page == 1 else []
 
     def match_ids(self, puuid, *, start_time=None, count=20):
+        self.counts.append(count)
         return {"p1": ["A", "B", "R"], "p2": ["B", "C", "GONE"]}.get(puuid, [])
 
     def match(self, match_id):
@@ -155,3 +158,48 @@ def test_one_failing_platform_does_not_stop_the_others(store):
     )
     assert results["euw1"].saved == 3
     assert isinstance(results["na1"], RuntimeError)
+
+
+def test_asks_for_100_matches_per_player(store):
+    api = FakeApi()
+    run(api, store)
+    assert set(api.counts) == {100}
+
+
+def test_stage_of_groups_apex_tiers_as_master():
+    assert [stage_of(t) for t in ("CHALLENGER", "GRANDMASTER", "MASTER", "DIAMOND II", "EMERALD IV", None)] == [
+        "MASTER", "MASTER", "MASTER", "DIAMOND", "EMERALD", "MASTER"
+    ]
+
+
+def test_interleaves_stages_so_a_big_master_list_does_not_eat_the_budget():
+    ladder = {f"m{i}": LadderEntry("MASTER", None) for i in range(6)}
+    ladder.update({"d1": LadderEntry("DIAMOND I", None), "e1": LadderEntry("EMERALD II", None)})
+    order = interleave_stages(ladder, random.Random(3))
+    assert sorted(order) == sorted(ladder)
+    # Die ersten drei Besuche gehen an drei verschiedene Stufen
+    assert {stage_of(ladder[p].tier) for p in order[:3]} == {"MASTER", "DIAMOND", "EMERALD"}
+
+
+class PagedApi(FakeApi):
+    """Diamond I hat nur 3 Seiten, die anderen Divisionen 40."""
+
+    def __init__(self):
+        super().__init__()
+        self.pages: list[tuple[str, int]] = []
+
+    def league_entries(self, tier, division, page):
+        self.pages.append((division, page))
+        size = 3 if division == "I" else 40
+        return [{"puuid": f"{tier}-{division}-{page}"}] if page <= size else []
+
+
+def test_picks_random_ladder_pages_and_falls_back_to_page_one():
+    api = PagedApi()
+    players = seed_players(api, ["DIAMOND"], page_spread=15, rng=random.Random(7))
+    by_division = {}
+    for division, page in api.pages:
+        by_division.setdefault(division, []).append(page)
+    assert all(len(set(p for p in pages if p != 1)) <= 2 for pages in by_division.values())
+    assert any(page > 2 for pages in by_division.values() for page in pages)  # nicht immer nur Seite 1 und 2
+    assert all(1 <= int(p.rsplit("-", 1)[1]) <= 15 for p in players)
