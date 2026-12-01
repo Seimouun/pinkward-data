@@ -135,6 +135,10 @@ class RiotApi:
     def timeline(self, match_id: str) -> dict | None:
         return self._get(self.region, f"/lol/match/v5/matches/{match_id}/timeline")
 
+    def masteries(self, puuid: str) -> list | None:
+        """Alle Champion-Masterys eines Spielers (für die Pool-Stichproben der Blindpick-Rechnung)."""
+        return self._get(self.platform, f"/lol/champion-mastery/v4/champion-masteries/by-puuid/{puuid}")
+
     # --- HTTP ------------------------------------------------------------------------------
 
     def _get(self, host: str, path: str, params: dict[str, Any] | None = None) -> Any:

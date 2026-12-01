@@ -8,6 +8,7 @@ bleiben erhalten, neue Spalten sind bei alten Matches NULL.
 from __future__ import annotations
 
 import json
+import os
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -194,9 +195,24 @@ def _v6(con: duckdb.DuckDBPyConnection) -> None:
         con.execute(f"ALTER TABLE participants ADD COLUMN IF NOT EXISTS {column} VARCHAR")
 
 
+def _v7(con: duckdb.DuckDBPyConnection) -> None:
+    """Stichproben der Champion-Pools (Blindpick-Rechnung): je Spieler nur, wie viele Champions der Rolle 80 %
+    seiner Mastery-Punkte in dieser Rolle ausmachen. Keine Spieler-ID, kein Match."""
+    con.execute(
+        """
+        CREATE TABLE IF NOT EXISTS pool_samples (
+            role       VARCHAR NOT NULL,
+            platform   VARCHAR,
+            pool_80    INTEGER NOT NULL,
+            sampled_at TIMESTAMP NOT NULL
+        )
+        """
+    )
+
+
 # Reihenfolge ist verbindlich; neue Migrationen nur hinten anhängen, bestehende nie ändern.
 # Migrationen müssen additiv bleiben (siehe Store.restore).
-MIGRATIONS: list[Callable[[duckdb.DuckDBPyConnection], None]] = [_v1, _v2, _v3, _v4, _v5, _v6]
+MIGRATIONS: list[Callable[[duckdb.DuckDBPyConnection], None]] = [_v1, _v2, _v3, _v4, _v5, _v6, _v7]
 SCHEMA_VERSION = len(MIGRATIONS)
 
 
@@ -205,10 +221,33 @@ class Store:
         if str(path) != ":memory:":
             Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.con = duckdb.connect(str(path))
+        self._limit_memory(path)
         # Mehrere Server crawlen in eigenen Threads; die Verbindung darf nur einer zur Zeit benutzen.
         self.lock = threading.RLock()
         self._types: dict[str, dict[str, str]] = {}
         self._migrate()
+
+    def _limit_memory(self, path: str | Path) -> None:
+        """Speicher begrenzen, wenn `PINKWARD_DUCKDB_MEMORY` gesetzt ist (Server: Container mit 1,2 GB).
+
+        DuckDB richtet sich sonst nach dem Speicher des ganzen Rechners (80 %) und wird im Container vom
+        Kernel beendet („Killed“, so seit 2026-11-23 bei jedem Export). Mit Limit lagert es große Joins und
+        Gruppierungen in `temp_directory` neben der Datenbank aus.
+        """
+        memory = os.environ.get("PINKWARD_DUCKDB_MEMORY")
+        if not memory:
+            return
+        self.con.execute(f"SET memory_limit = '{memory}'")
+        # Ohne Reihenfolge-Garantie braucht DuckDB bei großen Abfragen und beim Parquet-Export weniger Speicher;
+        # alles, was auf Reihenfolge angewiesen ist, sortiert selbst (ORDER BY).
+        self.con.execute("SET preserve_insertion_order = false")
+        threads = os.environ.get("PINKWARD_DUCKDB_THREADS")
+        if threads:
+            self.con.execute(f"SET threads = {int(threads)}")
+        if str(path) != ":memory:":
+            temp = Path(path).parent / "duckdb-tmp"
+            temp.mkdir(parents=True, exist_ok=True)
+            self.con.execute(f"SET temp_directory = '{temp.as_posix()}'")
 
     def close(self) -> None:
         self.con.close()
@@ -329,6 +368,26 @@ class Store:
             "SELECT coalesce(platform, '?'), count(*) FROM matches GROUP BY 1 ORDER BY 2 DESC"
         ).fetchall()
 
+    def save_pool_sample(self, role: str, platform: str | None, pool_80: int) -> None:
+        with self.lock:
+            self.con.execute(
+                "INSERT INTO pool_samples VALUES (?, ?, ?, current_timestamp)", [role, platform, pool_80]
+            )
+
+    def role_shares(self) -> dict[int, dict[str, float]]:
+        """Anteil der Spiele je Champion in jeder Rolle (für die Pool-Stichproben)."""
+        with self.lock:
+            rows = self.con.execute(
+                "SELECT champion_id, role, count(*) FROM participants GROUP BY ALL"
+            ).fetchall()
+        totals: dict[int, int] = {}
+        for champion_id, _, games in rows:
+            totals[champion_id] = totals.get(champion_id, 0) + games
+        return {
+            champion_id: {r: g / totals[champion_id] for c, r, g in rows if c == champion_id}
+            for champion_id in totals
+        }
+
     def skipped_count(self) -> int:
         return self.con.execute("SELECT count(*) FROM skipped_matches").fetchone()[0]
 
@@ -352,6 +411,8 @@ class Store:
             self.con.execute(
                 "DELETE FROM skipped_matches WHERE skipped_at < current_timestamp - to_days(?)", [skipped_days]
             )
+            # Pools ändern sich langsam; 90 Tage reichen für eine stabile Schätzung
+            self.con.execute("DELETE FROM pool_samples WHERE sampled_at < current_timestamp - to_days(90)")
         self.con.execute("CHECKPOINT")
         return dropped
 
@@ -372,6 +433,11 @@ class Store:
                 "(FORMAT parquet, COMPRESSION zstd)"
             )
             files.append(path)
+        path = target / "pool_samples.parquet"
+        self.con.execute(
+            f"COPY (SELECT * FROM pool_samples ORDER BY sampled_at) TO '{path.as_posix()}' (FORMAT parquet, COMPRESSION zstd)"
+        )
+        files.append(path)
         return files
 
     def restore(self, directory: str | Path) -> int:
@@ -384,7 +450,7 @@ class Store:
             raise ValueError("Die Datenbank ist nicht leer; ein Snapshot lässt sich nur in eine leere laden.")
         source = Path(directory)
         with self._transaction():
-            for table in ("matches", *MATCH_TABLES, "skipped_matches"):
+            for table in ("matches", *MATCH_TABLES, "skipped_matches", "pool_samples"):
                 path = source / f"{table}.parquet"
                 if path.exists():
                     self.con.execute(f"INSERT INTO {table} BY NAME SELECT * FROM read_parquet('{path.as_posix()}')")

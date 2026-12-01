@@ -114,3 +114,28 @@ docker compose -f deploy/docker-compose.yml restart             # nach Änderung
 - Neuer Riot-Key (z. B. Production Key): in `deploy/.env` ersetzen, dann `restart`.
 - Snapshots des Servers im netcup Server Control Panel anlegen, vor allem vor größeren Änderungen.
 - Fällt der Server aus: `CRAWL_ON_GITHUB` wieder auf `true` setzen, dann crawlt GitHub wie früher.
+
+## Pinkward-Server (Freunde, Online-Status, KI-Analyse)
+
+Läuft im selben Compose-Projekt wie der Crawler: `server` (FastAPI, Code in `pinkward_server/`, SQLite im Volume
+`server-data`) und davor `caddy` für HTTPS unter `api.pinkward.net`.
+
+1. **DNS:** beim Domain-Anbieter A-Einträge für `pinkward.net`, `www.pinkward.net` und `api.pinkward.net` → IP des
+   Servers anlegen. Caddy holt die Zertifikate beim ersten Start selbst, sobald die Einträge gelten (Ports 80/443
+   sind in ufw schon offen). Die Website liegt in `site/` und wird direkt aus dem Repo ausgeliefert: Nach
+   `git pull` ist sie aktuell, ohne Neustart.
+2. **Schlüssel:** in `deploy/.env` auf dem Server `ANTHROPIC_API_KEY=…` eintragen (Vorlage: `deploy/env.example`).
+   Ohne ihn läuft alles außer der KI-Analyse. Den Riot-Key nutzt der Server mit (nur zur Anmeldung).
+3. **Starten bzw. nach einem Update:**
+
+```bash
+cd ~/pinkward-data && git pull && docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+4. **Prüfen:** `curl https://api.pinkward.net/v1/health` liefert `{"ok":true}`. Logs:
+   `docker compose -f deploy/docker-compose.yml logs -f server caddy`.
+
+Anmeldung in der App: Der Server gibt eines der Standard-Profilsymbole (0–28) vor, man setzt es im Client, der Server
+prüft es über die Riot-API (summoner-v4) und gibt ein Token aus. Danach kann das alte Symbol zurück. PUUIDs bleiben
+auf dem Server, die App bekommt nur Riot-IDs. Die KI-Analyse wird je Spiel und Team einmal gerechnet und an alle
+Pinkward-Nutzer des Teams verteilt; Tageslimits über `AI_DAILY_PER_USER` und `AI_DAILY_TOTAL`.

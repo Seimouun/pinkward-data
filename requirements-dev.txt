@@ -1,2 +1,3 @@
 -r requirements.txt
+-r pinkward_server/requirements.txt
 pytest>=9

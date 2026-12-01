@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de" data-title-de="Datenschutz – Pinkward" data-title-en="Privacy – Pinkward">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenschutz – Pinkward</title>
+  <meta name="theme-color" content="#f2ede3">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js"></script>
+</head>
+<body>
+  <div class="topline">
+    <div class="wrap">
+      <a href="./"><span lang="de">← Zur Titelseite</span><span lang="en">← Front page</span></a>
+      <span class="mid"><span lang="de">Unabhängig · Kostenlos · Ohne Werbung</span><span lang="en">Independent · Free · No ads</span></span>
+      <div class="lang-switch" role="group" aria-label="Sprache / Language">
+        <button type="button" data-set-lang="de" aria-pressed="true">DE</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+  <header class="masthead small">
+    <div class="wrap">
+      <a class="nameplate" href="./"><img src="assets/logo.svg" alt="" width="80" height="60">Pinkward</a>
+    </div>
+  </header>
+  <div class="wrap double-rule" aria-hidden="true"></div>
+
+  <main class="doc">
+    <div class="wrap">
+      <!-- Entwurf: vor dem Veröffentlichen die markierten Stellen ausfüllen und den Text prüfen lassen. -->
+
+      <!-- Deutsch -->
+      <div lang="de">
+        <h1>Datenschutz</h1>
+        <p class="updated">Stand: November 2026</p>
+
+        <h2>1. Wer verantwortlich ist</h2>
+        <p>
+          Verantwortlich für die Verarbeitung personenbezogener Daten bei Pinkward (Website, Desktop-App und Pinkward-Server) ist:<br>
+          <span class="todo">Vor- und Nachname</span>, <span class="todo">Anschrift</span>, E-Mail: <span class="todo">kontakt@pinkward.net</span>
+        </p>
+
+        <h2>2. Diese Website</h2>
+        <p>
+          Die Website liegt auf einem Server der netcup GmbH in Deutschland. Beim Aufruf verarbeitet der Server technisch notwendig deine IP-Adresse, um die Seite auszuliefern. Wir speichern keine Zugriffsprotokolle, setzen keine Cookies, nutzen keine Analyse- oder Werbedienste und laden keine Inhalte von fremden Servern (Schriften und Bilder liegen auf unserem Server). Deine Sprachwahl merkt sich dein Browser lokal (localStorage); sie verlässt dein Gerät nicht.
+        </p>
+
+        <h2>3. Die Desktop-App</h2>
+        <p>
+          Die App liest Daten aus deinem lokal laufenden League Client und, während eines Spiels, aus der Live-Schnittstelle des Spiels. Diese Daten (z. B. dein Profil, deine Spielhistorie, Lobby und Champ Select) bleiben auf deinem Gerät und werden nur dort angezeigt und gespeichert, sofern du dich nicht beim Pinkward-Server anmeldest (Abschnitt 4).
+        </p>
+        <p>Um Bilder, Spieldaten und Statistiken zu laden, ruft die App folgende Dienste auf, die dabei deine IP-Adresse erhalten:</p>
+        <ul>
+          <li>Data Dragon und CommunityDragon (Champion-, Item- und Runenbilder, Spieldaten),</li>
+          <li>GitHub (Statistik-Dateien und App-Updates).</li>
+        </ul>
+
+        <h2>4. Pinkward-Konto (freiwillig)</h2>
+        <p>Für Freundesliste, Online-Status, das Pinkward-Zeichen in Lobbys und die KI-Analyse kannst du dich in der App anmelden. Dabei verarbeiten wir:</p>
+        <ul>
+          <li>deine Riot-ID (Name#Tag), deinen Server (z. B. EUW) und die Konto-Kennung von Riot (PUUID; sie bleibt auf unserem Server),</li>
+          <li>zur Anmeldung ein vorgegebenes Profilsymbol, das wir über die offizielle Riot-API prüfen,</li>
+          <li>einen Anmelde-Schlüssel (bei uns nur als Hash gespeichert),</li>
+          <li>deinen Status, solange die App läuft (online, Lobby, Warteschlange, Champ Select, im Spiel mit Champion und Modus) und wann du zuletzt online warst,</li>
+          <li>deine Freundschaften und Anfragen,</li>
+          <li>ob andere in einer Lobby sehen dürfen, dass du Pinkward nutzt (in den Einstellungen abschaltbar).</li>
+        </ul>
+        <p>
+          Deinen Status sehen nur deine bestätigten Freunde. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der Funktionen, die du nutzt). Die Daten bleiben gespeichert, bis du dein Konto löschst; das geht jederzeit in der App unter Einstellungen → Pinkward-Konto. Danach entfernen wir Konto, Anmelde-Schlüssel und Freundschaften.
+        </p>
+
+        <h2>5. KI-Analyse</h2>
+        <p>
+          Bist du angemeldet, fragt die App während eines Spiels eine Analyse des Drafts an. Dafür schicken wir die Champions und Rollen beider Teams, die Spiel-ID, den Server und die Sprache an Anthropic PBC (USA), deren KI-Modell die Analyse schreibt. Namen oder Riot-IDs gehen dabei nicht an Anthropic. Anthropic verarbeitet die Daten als Auftragsverarbeiter; die Übermittlung in die USA stützt sich auf <span class="todo">EU-Standardvertragsklauseln bzw. das EU-US Data Privacy Framework, bitte prüfen</span>. Die fertige Analyse speichern wir zwei Tage, damit dein ganzes Team dieselbe bekommt, und zählen je Konto, wie viele Analysen am Tag angefragt wurden. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+        </p>
+
+        <h2>6. Statistiken</h2>
+        <p>
+          Unsere Statistiken stammen aus Ranked-Spielen, die wir über die offizielle Riot-API abrufen. Wir speichern daraus nur Champions, Rollen, Builds, Ergebnisse und Spielverläufe, keine Namen und keine Konto-Kennungen.
+        </p>
+
+        <h2>7. Deine Rechte</h2>
+        <p>
+          Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Schreib uns dafür an die oben genannte Adresse. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.
+        </p>
+      </div>
+
+      <!-- English -->
+      <div lang="en">
+        <h1>Privacy</h1>
+        <p class="updated">Last updated: November 2026</p>
+
+        <h2>1. Who is responsible</h2>
+        <p>
+          The controller for personal data processed by Pinkward (website, desktop app and Pinkward server) is:<br>
+          <span class="todo">First and last name</span>, <span class="todo">address</span>, email: <span class="todo">kontakt@pinkward.net</span>
+        </p>
+
+        <h2>2. This website</h2>
+        <p>
+          The website is hosted on a server of netcup GmbH in Germany. To deliver the page, the server necessarily processes your IP address. We keep no access logs, set no cookies, use no analytics or advertising services and load nothing from third-party servers (fonts and images are hosted by us). Your language choice is remembered locally in your browser (localStorage) and never leaves your device.
+        </p>
+
+        <h2>3. The desktop app</h2>
+        <p>
+          The app reads data from your locally running League client and, during a game, from the game's live interface. This data (e.g. your profile, match history, lobby and champion select) stays on your device and is only shown and stored there, unless you sign in to the Pinkward server (section 4).
+        </p>
+        <p>To load images, game data and statistics, the app contacts the following services, which receive your IP address:</p>
+        <ul>
+          <li>Data Dragon and CommunityDragon (champion, item and rune images, game data),</li>
+          <li>GitHub (statistics files and app updates).</li>
+        </ul>
+
+        <h2>4. Pinkward account (optional)</h2>
+        <p>You can sign in within the app for the friend list, online status, the Pinkward mark in lobbies and the AI analysis. We then process:</p>
+        <ul>
+          <li>your Riot ID (name#tag), your server (e.g. EUW) and Riot's account identifier (PUUID; it stays on our server),</li>
+          <li>for sign-in, a given profile icon that we check through the official Riot API,</li>
+          <li>a sign-in key (we only store a hash of it),</li>
+          <li>your status while the app runs (online, lobby, queue, champion select, in game with champion and mode) and when you were last online,</li>
+          <li>your friendships and requests,</li>
+          <li>whether others in a lobby may see that you use Pinkward (can be turned off in the settings).</li>
+        </ul>
+        <p>
+          Only your confirmed friends see your status. The legal basis is Art. 6(1)(b) GDPR (providing the features you use). The data is kept until you delete your account, which you can do at any time in the app under Settings → Pinkward account. We then remove your account, sign-in keys and friendships.
+        </p>
+
+        <h2>5. AI analysis</h2>
+        <p>
+          When you are signed in, the app requests an analysis of the draft during a game. For this we send the champions and roles of both teams, the game ID, the server and the language to Anthropic PBC (USA), whose AI model writes the analysis. No names or Riot IDs are sent to Anthropic. Anthropic processes the data as a processor; the transfer to the USA is based on <span class="todo">EU standard contractual clauses or the EU-US Data Privacy Framework, please verify</span>. We keep the finished analysis for two days so your whole team gets the same one, and count per account how many analyses were requested per day. The legal basis is Art. 6(1)(b) GDPR.
+        </p>
+
+        <h2>6. Statistics</h2>
+        <p>
+          Our statistics come from ranked games we retrieve through the official Riot API. We only store champions, roles, builds, results and game timelines, no names and no account identifiers.
+        </p>
+
+        <h2>7. Your rights</h2>
+        <p>
+          You have the right to access, rectification, erasure, restriction of processing, data portability and objection (Art. 15–21 GDPR). Contact us at the address above. You may also lodge a complaint with a data protection supervisory authority.
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <nav aria-label="Rechtliches / Legal">
+        <a href="./"><span lang="de">Startseite</span><span lang="en">Home</span></a>
+        <a href="impressum.html"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
+      </nav>
+      <p class="legal">
+        Pinkward isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

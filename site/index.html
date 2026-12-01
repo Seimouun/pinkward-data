@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="de" data-title-de="Pinkward – Die Zeitung zu deinem League-Spiel" data-title-en="Pinkward – The paper for your League games">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinkward – Die Zeitung zu deinem League-Spiel</title>
+  <meta name="description" content="Pinkward: Pick-Vorschläge im Champ Select, Build und Stand im Spiel, Spielbericht mit Noten danach. Ohne Overlay, ohne Overwolf, ohne Werbung.">
+  <meta name="theme-color" content="#f2ede3">
+  <meta property="og:title" content="Pinkward">
+  <meta property="og:description" content="Vor, während und nach dem Spiel: dein Begleiter für League of Legends.">
+  <meta property="og:image" content="https://pinkward.net/assets/splash-ahri.jpg">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js"></script>
+</head>
+<body>
+  <div class="topline">
+    <div class="wrap">
+      <span><span lang="de">Ausgabe Nr. 1</span><span lang="en">Issue No. 1</span> · <span data-today>2026</span></span>
+      <span class="mid"><span lang="de">Unabhängig · Kostenlos · Ohne Werbung</span><span lang="en">Independent · Free · No ads</span></span>
+      <div class="lang-switch" role="group" aria-label="Sprache / Language">
+        <button type="button" data-set-lang="de" aria-pressed="true">DE</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="wrap">
+      <a class="nameplate" href="./"><img src="assets/logo.svg" alt="" width="80" height="60">Pinkward</a>
+      <p class="motto">
+        <span lang="de">Die Zeitung zu deinem League-Spiel. Vor, während und nach jedem Match.</span>
+        <span lang="en">The paper for your League games. Before, during and after every match.</span>
+      </p>
+    </div>
+  </header>
+  <div class="wrap double-rule" aria-hidden="true"></div>
+  <nav class="sections" aria-label="Ressorts / Sections">
+    <div class="wrap">
+      <a href="#champ-select">Champ Select</a>
+      <a href="#ingame"><span lang="de">Im Spiel</span><span lang="en">In game</span></a>
+      <a href="#report"><span lang="de">Spielbericht</span><span lang="en">Match report</span></a>
+      <a href="#friends"><span lang="de">Freunde</span><span lang="en">Friends</span></a>
+      <a href="#fair-play">Fair Play</a>
+      <a href="#data"><span lang="de">Daten</span><span lang="en">Data</span></a>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <!-- Titelseite -->
+    <div class="front">
+      <article>
+        <p class="kicker"><span lang="de">Titelgeschichte</span><span lang="en">Cover story</span></p>
+        <h1>
+          <span lang="de">Endlich weißt du, wie dein Spiel <em>wirklich</em> war.</span>
+          <span lang="en">Finally, you know how your game <em>really</em> went.</span>
+        </h1>
+        <p class="deck">
+          <span lang="de">Pinkward begleitet dich vom Champ Select bis zum Spielbericht: passende Picks, dein Build im Spiel und danach eine Note von 0 bis 10 für alle zehn Spieler, mit Begründung.</span>
+          <span lang="en">Pinkward walks with you from champ select to the match report: fitting picks, your build in game and afterwards a 0 to 10 rating for all ten players, with reasons.</span>
+        </p>
+        <div class="byline">
+          <span><span lang="de">Von der Redaktion</span><span lang="en">By the editors</span></span>
+          <span>·</span>
+          <span><span lang="de">Windows und macOS</span><span lang="en">Windows and macOS</span></span>
+          <span>·</span>
+          <span><span lang="de">Geschlossene Beta</span><span lang="en">Closed beta</span></span>
+        </div>
+        <figure class="photo">
+          <div class="frame"><img src="assets/splash-ahri.jpg" alt="" width="1215" height="717"></div>
+          <figcaption>
+            <b><span lang="de">Spielerin des Spiels</span><span lang="en">Player of the match</span></b> ·
+            <span lang="de">Ahri auf der Mid-Lane, Note 8,8. Teuerster Moment: Minute 18, allein im gegnerischen Jungle.</span>
+            <span lang="en">Ahri in the mid lane, rating 8.8. Most expensive moment: minute 18, alone in the enemy jungle.</span>
+          </figcaption>
+        </figure>
+        <div class="columns">
+          <p class="dropcap">
+            <span lang="de">Wer League spielt, kennt das: Nach einer Niederlage weiß man nur, dass es schiefging, aber nicht, warum. Pinkward rechnet jedes Spiel nach. Jede Kennzahl wird gegen die eigene Rolle gemessen, Tode zählen nach ihren Kosten, und am Ende steht für jeden Spieler eine Note mit Begründung, wie im Sportteil einer Zeitung.</span>
+            <span lang="en">Anyone who plays League knows the feeling: after a loss you only know it went wrong, not why. Pinkward works through every game. Each stat is measured against the role, deaths count by their cost, and in the end every player gets a rating with reasons, like the sports pages of a newspaper.</span>
+          </p>
+          <p>
+            <span lang="de">Vor dem Spiel schlägt Pinkward im Champ Select mehrere passende Champions vor, aus der Matchup-Statistik von über 100.000 High-Elo-Spielen. Im Spiel zeigt es auf dem zweiten Bildschirm deinen Build, die Skill-Reihenfolge und den Stand. Alles in einem eigenen Fenster, nie als Overlay im Spiel.</span>
+            <span lang="en">Before the game, Pinkward suggests several fitting champions in champ select, based on matchup statistics from over 100,000 high-elo games. In game, it shows your build, skill order and the score on a second screen. All in its own window, never as an overlay in the game.</span>
+          </p>
+          <ul class="stamps">
+            <li><span lang="de">Kein Overlay</span><span lang="en">No overlay</span></li>
+            <li><span lang="de">Ohne Overwolf</span><span lang="en">No Overwolf</span></li>
+            <li><span lang="de">Keine Werbung</span><span lang="en">No ads</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <aside>
+        <div class="box" role="img" aria-label="Spielbericht mit Noten / Match report with ratings">
+          <div class="box-head"><span><span lang="de">Spielbericht</span><span lang="en">Match report</span></span><span>Solo/Duo · 31:17</span></div>
+          <div class="box-body">
+            <div class="result">
+              <span class="outcome"><span lang="de">Sieg</span><span lang="en">Victory</span></span>
+              <span class="kills">24 : 17</span>
+            </div>
+            <table class="table">
+              <tr class="me">
+                <td><span class="champ"><img class="portrait" src="assets/champions/Ahri.png" alt=""><span>Ahri<small><span lang="de">Mid · du</span><span lang="en">Mid · you</span></small></span></span></td>
+                <td class="num">8/2/11</td>
+                <td class="num"><span class="mark mvp" data-num>8,8</span></td>
+              </tr>
+              <tr>
+                <td><span class="champ"><img class="portrait" src="assets/champions/Vi.png" alt=""><span>Vi<small>Jungle</small></span></span></td>
+                <td class="num">6/4/13</td>
+                <td class="num"><span class="mark" data-num>7,6</span></td>
+              </tr>
+              <tr>
+                <td><span class="champ"><img class="portrait" src="assets/champions/Jinx.png" alt=""><span>Jinx<small>Bot</small></span></span></td>
+                <td class="num">7/3/6</td>
+                <td class="num"><span class="mark" data-num>6,9</span></td>
+              </tr>
+              <tr>
+                <td><span class="champ"><img class="portrait" src="assets/champions/Thresh.png" alt=""><span>Thresh<small>Support</small></span></span></td>
+                <td class="num">1/5/17</td>
+                <td class="num"><span class="mark" data-num>6,4</span></td>
+              </tr>
+            </table>
+            <p class="note">
+              <strong><span lang="de">Warum 8,8?</span><span lang="en">Why 8.8?</span></strong>
+              <span lang="de"><span class="up">+1,2</span> Schaden an Champions, <span class="up">+0,6</span> Gold bei Minute 14 gegen LeBlanc, <span class="down">−0,3</span> ein teurer Tod in Minute 18.</span>
+              <span lang="en"><span class="up">+1.2</span> damage to champions, <span class="up">+0.6</span> gold at minute 14 vs LeBlanc, <span class="down">−0.3</span> one expensive death at minute 18.</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="house">
+          <p class="kicker"><span lang="de">In eigener Sache</span><span lang="en">A note from us</span></p>
+          <h3><span lang="de">Bald für alle.</span><span lang="en">Coming soon.</span></h3>
+          <p>
+            <span lang="de">Pinkward ist in einer kleinen, geschlossenen Beta. Der öffentliche Download folgt nach der Registrierung bei Riot Games.</span>
+            <span lang="en">Pinkward is in a small, closed beta. The public download follows after registration with Riot Games.</span>
+          </p>
+          <span class="pill"><span class="dot" aria-hidden="true"></span><span lang="de">Geschlossene Beta</span><span lang="en">Closed beta</span></span>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Ressorts -->
+    <h2 class="section-title"><span lang="de">Die Ressorts</span><span lang="en">The sections</span></h2>
+    <div class="articles">
+      <article id="champ-select">
+        <p class="kicker">Champ Select</p>
+        <h2><span lang="de">Mehrere gute Picks statt <em>einer</em> Vorgabe</span><span lang="en">Several good picks, not <em>one</em> verdict</span></h2>
+        <p>
+          <span lang="de">Pinkward wertet deine Rolle, dein Team und die Gegner aus und zeigt dir die stärksten Optionen, jede mit nachvollziehbarer Begründung. Steht dein Lane-Gegner noch nicht fest, zählt, wie sicher ein Pick blind ist.</span>
+          <span lang="en">Pinkward weighs your role, your team and the enemies and shows you the strongest options, each with reasons you can follow. While your lane opponent is unknown, it counts how safe a pick is blind.</span>
+        </p>
+        <figure class="figure">
+          <div class="box">
+            <div class="box-head"><span><span lang="de">Pick-Vorschläge · Mid</span><span lang="en">Pick suggestions · Mid</span></span><span><span lang="de">gegen LeBlanc</span><span lang="en">vs LeBlanc</span></span></div>
+            <div class="box-body">
+              <table class="rank">
+                <tr class="top"><td class="pos">1</td><td><span class="champ" style="display:flex;align-items:center;gap:10px"><img class="portrait" src="assets/champions/Ahri.png" alt="">Ahri</span></td><td class="barcell"><div class="bar"><i style="width:78%"></i></div></td><td class="val">78</td></tr>
+                <tr><td class="pos">2</td><td><span style="display:flex;align-items:center;gap:10px"><img class="portrait" src="assets/champions/Leblanc.png" alt="">LeBlanc <span class="meta">Mirror</span></span></td><td class="barcell"><div class="bar"><i style="width:71%"></i></div></td><td class="val">71</td></tr>
+                <tr><td class="pos">3</td><td><span style="display:flex;align-items:center;gap:10px"><img class="portrait" src="assets/champions/Jhin.png" alt="">Jhin <span class="meta"><span lang="de">wenig Daten</span><span lang="en">few games</span></span></span></td><td class="barcell"><div class="bar"><i style="width:64%"></i></div></td><td class="val">64</td></tr>
+                <tr><td class="pos">4</td><td><span style="display:flex;align-items:center;gap:10px"><img class="portrait" src="assets/champions/Aatrox.png" alt="">Aatrox <span class="meta">Off-Role</span></span></td><td class="barcell"><div class="bar"><i style="width:58%"></i></div></td><td class="val">58</td></tr>
+              </table>
+            </div>
+          </div>
+          <figcaption><span lang="de">Wertung 0–100 aus Stärke in der Rolle, Matchup und Team-Fit.</span><span lang="en">Score 0–100 from strength in the role, matchup and team fit.</span></figcaption>
+        </figure>
+        <ul class="points">
+          <li><span lang="de">Matchup-Winrate gegen deinen Lane-Gegner</span><span lang="en">Matchup win rate against your lane opponent</span></li>
+          <li><span lang="de">Team-Fit: Schadensart, Frontline, Engage</span><span lang="en">Team fit: damage type, frontline, engage</span></li>
+          <li><span lang="de">Danach Runen, Spells, Skills und Items fürs Matchup</span><span lang="en">Then runes, spells, skills and items for the matchup</span></li>
+        </ul>
+      </article>
+
+      <article id="ingame">
+        <p class="kicker"><span lang="de">Im Spiel</span><span lang="en">In game</span></p>
+        <h2><span lang="de">Build, Skills und Stand <em>auf einen Blick</em></span><span lang="en">Build, skills and score <em>at a glance</em></span></h2>
+        <p>
+          <span lang="de">Auf dem zweiten Bildschirm oder per Alt-Tab: Pinkward zeigt, was du sonst in der Tab-Übersicht suchst, nur übersichtlicher, und dazu deinen Build für genau dieses Spiel.</span>
+          <span lang="en">On a second screen or via Alt-Tab: Pinkward shows what you would otherwise look up on the scoreboard, just clearer, plus your build for exactly this game.</span>
+        </p>
+        <figure class="figure">
+          <div class="box">
+            <div class="box-head"><span><span lang="de">Spielstand</span><span lang="en">Score</span></span><span>14:32</span></div>
+            <div class="scoreline">
+              <div><small>Kills</small><b>10</b> : <b class="them">8</b></div>
+              <div><small><span lang="de">Gold-Vorsprung</span><span lang="en">Gold lead</span></small><b class="up" data-num>+2,9k</b></div>
+              <div><small><span lang="de">Türme</span><span lang="en">Turrets</span></small><b>1</b> : <b class="them">0</b></div>
+              <div><small>Grubs</small><b>3</b> : <b class="them">0</b></div>
+            </div>
+            <div class="box-body">
+              <table class="table">
+                <tr><td><span class="champ"><img class="portrait" src="assets/champions/Aatrox.png" alt="">Aatrox</span></td><td class="num"><span class="up" data-num>+0,4k</span></td><td><span class="champ" style="justify-content:flex-end">Darius<img class="portrait" src="assets/champions/Darius.png" alt=""></span></td></tr>
+                <tr><td><span class="champ"><img class="portrait" src="assets/champions/Ahri.png" alt="">Ahri</span></td><td class="num"><span class="up" data-num>+1,1k</span></td><td><span class="champ" style="justify-content:flex-end">LeBlanc<img class="portrait" src="assets/champions/Leblanc.png" alt=""></span></td></tr>
+                <tr><td><span class="champ"><img class="portrait" src="assets/champions/Jinx.png" alt="">Jinx</span></td><td class="num"><span class="down" data-num>−0,3k</span></td><td><span class="champ" style="justify-content:flex-end">Jhin<img class="portrait" src="assets/champions/Jhin.png" alt=""></span></td></tr>
+              </table>
+              <div class="skills">
+                <span><span lang="de">Level 9:</span><span lang="en">Level 9:</span></span>
+                <span class="key next">Q 4</span><span class="key">W 1</span><span class="key">E 2</span><span class="key">R 1</span>
+                <span class="hint"><span lang="de">Nächster Punkt: Q</span><span lang="en">Next point: Q</span></span>
+              </div>
+            </div>
+          </div>
+          <figcaption><span lang="de">Item-Gold je Lane, wie in der Tab-Übersicht, und dein nächster Skill-Punkt.</span><span lang="en">Item gold per lane, as on the scoreboard, and your next skill point.</span></figcaption>
+        </figure>
+        <ul class="points">
+          <li><span lang="de">Stiefel und Items passend zum Gegnerteam, mit Grund</span><span lang="en">Boots and items that fit the enemy team, with a reason</span></li>
+          <li><span lang="de">Drachen, Türme und Objectives je Team</span><span lang="en">Dragons, turrets and objectives per team</span></li>
+        </ul>
+      </article>
+
+      <article id="report">
+        <p class="kicker"><span lang="de">Nach dem Spiel</span><span lang="en">After the game</span></p>
+        <h2><span lang="de">Der Spielbericht, wie eine <em>Sport-Übertragung</em></span><span lang="en">The match report, like a <em>sports broadcast</em></span></h2>
+        <p>
+          <span lang="de">Noten von 0 bis 10, ein Spieler des Spiels und für dich eine Aufschlüsselung, woher deine Note kommt. Ein Tod mit Bounty, allein und vor dem Baron wiegt mehr als ein Trade auf der Lane.</span>
+          <span lang="en">Ratings from 0 to 10, a player of the match, and for you a breakdown of where your rating comes from. A death with bounty, alone and right before Baron weighs more than a trade in lane.</span>
+        </p>
+        <figure class="figure">
+          <div class="box">
+            <div class="box-head"><span><span lang="de">Deine Note</span><span lang="en">Your rating</span></span><span data-num>8,8</span></div>
+            <div class="box-body">
+              <ul class="factors">
+                <li><span><span lang="de">Schaden an Champions</span><span lang="en">Damage to champions</span></span><span class="track"><i class="pos" style="width:48%"></i></span><b class="up" data-num>+1,2</b></li>
+                <li><span><span lang="de">Gold @14 gegen LeBlanc</span><span lang="en">Gold @14 vs LeBlanc</span></span><span class="track"><i class="pos" style="width:26%"></i></span><b class="up" data-num>+0,6</b></li>
+                <li><span><span lang="de">Kill-Beteiligung</span><span lang="en">Kill participation</span></span><span class="track"><i class="pos" style="width:18%"></i></span><b class="up" data-num>+0,4</b></li>
+                <li><span>Vision</span><span class="track"><i class="neg" style="width:6%"></i></span><b class="down" data-num>−0,1</b></li>
+                <li><span><span lang="de">Kosten der Tode</span><span lang="en">Cost of deaths</span></span><span class="track"><i class="neg" style="width:13%"></i></span><b class="down" data-num>−0,3</b></li>
+              </ul>
+            </div>
+          </div>
+          <figcaption><span lang="de">Jede Kennzahl gegen den Schnitt der Rolle gemessen.</span><span lang="en">Each stat measured against the average for the role.</span></figcaption>
+        </figure>
+        <ul class="points">
+          <li><span lang="de">Lane-Duelle mit Gold bei Minute 14</span><span lang="en">Lane duels with gold at minute 14</span></li>
+          <li><span lang="de">Kritik nur für dich und deine Mitspieler, Lob für alle</span><span lang="en">Criticism only for you and your party, praise for everyone</span></li>
+        </ul>
+      </article>
+
+      <article id="friends">
+        <p class="kicker"><span lang="de">Zusammen spielen</span><span lang="en">Play together</span></p>
+        <h2><span lang="de">Freunde und eine KI-Analyse <em>fürs ganze Team</em></span><span lang="en">Friends and an AI analysis <em>for the whole team</em></span></h2>
+        <p>
+          <span lang="de">Sieh, welche Freunde gerade online sind, in der Lobby warten oder spielen. Im Spiel bekommt dein Team eine kurze KI-Analyse des Drafts, einmal je Team erstellt und mit allen geteilt, die Pinkward nutzen.</span>
+          <span lang="en">See which friends are online, waiting in a lobby or in a game. In game your team gets a short AI analysis of the draft, created once per team and shared with everyone using Pinkward.</span>
+        </p>
+        <figure class="figure">
+          <div class="box">
+            <div class="box-head"><span><span lang="de">Freunde</span><span lang="en">Friends</span></span><span>2 online</span></div>
+            <div class="box-body">
+              <ul class="friends">
+                <li><img class="portrait" src="assets/champions/LeeSin.png" alt=""><span><b>Nachtfalke#EUW</b><small><span lang="de">Lee Sin · Solo/Duo</span><span lang="en">Lee Sin · Solo/Duo</span></small></span><span class="status live"><span lang="de">Im Spiel</span><span lang="en">In game</span></span></li>
+                <li><span class="initial">K</span><span><b>Kiesel#2207</b><small>Flex</small></span><span class="status"><span lang="de">Lobby</span><span lang="en">Lobby</span></span></li>
+              </ul>
+              <blockquote>
+                <span lang="de">„Euer Draft skaliert besser: die ersten 15 Minuten ohne Rückstand überstehen, dann Teamfights um Drachen.“</span>
+                <span lang="en">“Your draft scales better: survive the first 15 minutes without falling behind, then fight around dragons.”</span>
+                <cite><span lang="de">KI-Analyse für dein Team</span><span lang="en">AI analysis for your team</span></cite>
+              </blockquote>
+            </div>
+          </div>
+        </figure>
+        <ul class="points">
+          <li><span lang="de">Anmeldung über deinen Riot-Account, ohne Passwort</span><span lang="en">Sign in with your Riot account, no password</span></li>
+          <li><span lang="de">In der Lobby siehst du, wer sonst Pinkward nutzt (abschaltbar)</span><span lang="en">In the lobby you see who else uses Pinkward (can be turned off)</span></li>
+        </ul>
+      </article>
+    </div>
+
+    <!-- Leitartikel -->
+    <section class="editorial" id="fair-play">
+      <p class="kicker"><span lang="de">Leitartikel · Fair Play</span><span lang="en">Editorial · Fair play</span></p>
+      <h2><span lang="de">Hilft dir zu lernen. <em>Spielt nicht für dich.</em></span><span lang="en">Helps you learn. <em>Doesn't play for you.</em></span></h2>
+      <p>
+        <span lang="de">Pinkward hält sich an Riots Regeln für Drittanbieter-Apps. Drei Grenzen sind fest eingebaut und nicht verhandelbar.</span>
+        <span lang="en">Pinkward follows Riot's rules for third-party apps. Three limits are built in and not up for debate.</span>
+      </p>
+      <div class="principles">
+        <div>
+          <h3><span class="no">I.</span><span lang="de">Nur offizielle Schnittstellen</span><span lang="en">Only official interfaces</span></h3>
+          <p><span lang="de">Pinkward liest, was der League Client und das Spiel selbst bereitstellen. Kein Zugriff auf den Spielspeicher, keine Injection, kein Overlay. Das Einzige, was es im Client ändern kann, ist eine Runenseite, und nur auf deinen Klick.</span><span lang="en">Pinkward reads what the League client and the game provide themselves. No access to game memory, no injection, no overlay. The only thing it can change in the client is a rune page, and only when you click.</span></p>
+        </div>
+        <div>
+          <h3><span class="no">II.</span><span lang="de">Du entscheidest</span><span lang="en">You decide</span></h3>
+          <p><span lang="de">Vorschläge zeigen immer mehrere Optionen mit Begründung. Pinkward pickt, bannt und kauft nichts für dich und automatisiert nichts im Spiel.</span><span lang="en">Suggestions always show several options with reasons. Pinkward doesn't pick, ban or buy anything for you and automates nothing in the game.</span></p>
+        </div>
+        <div>
+          <h3><span class="no">III.</span><span lang="de">Niemanden aufdecken</span><span lang="en">Nobody gets exposed</span></h3>
+          <p><span lang="de">Wer im Champ Select anonym ist, bleibt es. Keine Infos, die das Spiel verbirgt, und niemand wird für schlechte Spiele bloßgestellt.</span><span lang="en">Whoever is anonymous in champ select stays anonymous. No information the game hides, and nobody is shamed for bad games.</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Zahlen -->
+    <h2 class="section-title" id="data"><span lang="de">Die Zahlen</span><span lang="en">The numbers</span></h2>
+    <div class="figures">
+      <div><b>100.000+</b><span><span lang="de">Spiele je Patch-Zeitraum</span><span lang="en">games per patch window</span></span></div>
+      <div><b>Master+</b><span><span lang="de">Ranked Solo/Duo, EUW und NA</span><span lang="en">Ranked solo/duo, EUW and NA</span></span></div>
+      <div><b><span lang="de">Täglich</span><span lang="en">Daily</span></b><span><span lang="de">mehrmals aktualisiert, immer die zwei neuesten Patches</span><span lang="en">updated several times, always the two latest patches</span></span></div>
+    </div>
+    <p class="data-text">
+      <span lang="de">Die Statistiken stammen aus Ranked-Spielen, die über die offizielle Riot-API gesammelt werden. Gespeichert werden nur Champions, Rollen, Builds und Ergebnisse, keine Spieler.</span>
+      <span lang="en">The statistics come from ranked games collected through the official Riot API. Only champions, roles, builds and results are stored, no players.</span>
+    </p>
+
+    <!-- Schluss -->
+    <section class="closing">
+      <div>
+        <p class="kicker"><span lang="de">Zum Schluss</span><span lang="en">Finally</span></p>
+        <h2><span lang="de">Bald am Kiosk. Also: bald zum Download.</span><span lang="en">Soon at the newsstand. Well: soon to download.</span></h2>
+        <p>
+          <span lang="de">Pinkward ist gerade in einer kleinen, geschlossenen Beta. Sobald die App bei Riot Games registriert ist, gibt es sie hier für Windows und macOS.</span>
+          <span lang="en">Pinkward is in a small, closed beta right now. Once the app is registered with Riot Games, you'll find it here for Windows and macOS.</span>
+        </p>
+      </div>
+      <figure class="photo">
+        <div class="frame"><img src="assets/splash-jinx.jpg" alt="" width="1215" height="717"></div>
+        <figcaption><b>Jinx</b> · <span lang="de">wartet auch schon.</span><span lang="en">is waiting too.</span></figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <nav aria-label="Rechtliches / Legal">
+        <a href="impressum.html"><span lang="de">Impressum</span><span lang="en">Legal notice</span></a>
+        <a href="privacy.html"><span lang="de">Datenschutz</span><span lang="en">Privacy</span></a>
+      </nav>
+      <p class="legal">
+        Pinkward isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      </p>
+      <p class="legal">© <span data-year>2026</span> Pinkward</p>
+    </div>
+  </footer>
+</body>
+</html>

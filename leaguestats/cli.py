@@ -49,6 +49,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     crawl_cmd.add_argument("--no-export", action="store_true", help="gar nicht automatisch exportieren")
     crawl_cmd.add_argument(
+        "--mastery-rate",
+        type=float,
+        default=0.1,
+        help="Anteil der Matches mit einer Pool-Stichprobe (Mastery eines Teilnehmers, 1 Anfrage; Standard: 0.1, 0 = aus)",
+    )
+    crawl_cmd.add_argument(
         "--max-minutes", type=float, default=None, help="spätestens nach N Minuten aufhören (z. B. für GitHub Actions)"
     )
 
@@ -155,6 +161,7 @@ def run_crawl(args: argparse.Namespace) -> int:
             max_matches=args.matches,
             days=args.days,
             timelines=args.timelines,
+            mastery_rate=args.mastery_rate,
             on_saved=on_saved,
             should_stop=lambda: deadline is not None and time.monotonic() >= deadline,
         )

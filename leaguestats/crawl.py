@@ -4,6 +4,10 @@ Ablauf: Spieler der gewählten Tiers aus League-V4 holen, zufällig mischen, je 
 Ranked-Solo-Matches abfragen und unbekannte Matches speichern, bis das Ziel erreicht ist.
 PUUIDs bleiben nur im Speicher; die Datenbank enthält keine Spieler.
 
+Pool-Stichproben (`mastery_rate`): Bei einem Teil der gespeicherten Matches holt der Crawler die Masterys eines
+zufälligen Teilnehmers und speichert nur, wie viele Champions seiner Rolle 80 % seiner Punkte in dieser Rolle
+ausmachen (`pool_samples`, für die Blindpick-Rechnung). Keine Spieler-ID, kein Bezug zum Match.
+
 Mehrere Server (z. B. EUW und NA) laufen mit `crawl_platforms` parallel in eigenen Threads: Riot zählt das
 Rate-Limit je Region, jeder Server hat also sein eigenes Kontingent. Woher ein Match kommt, steht in
 `matches.platform`.
@@ -31,6 +35,7 @@ class Api(Protocol):
     def match_ids(self, puuid: str, *, start_time: int | None = None, count: int = 20) -> list | None: ...
     def match(self, match_id: str) -> dict | None: ...
     def timeline(self, match_id: str) -> dict | None: ...
+    def masteries(self, puuid: str) -> list | None: ...
 
 
 @dataclass
@@ -89,11 +94,14 @@ def crawl(
     now: Callable[[], float] = time.time,
     on_saved: Callable[[int], None] | None = None,
     should_stop: Callable[[], bool] = lambda: False,
+    mastery_rate: float = 0.0,
 ) -> CrawlResult:
     result = CrawlResult()
+    rng = rng or random.Random()
+    shares = store.role_shares() if mastery_rate > 0 else {}
     ladder = seed_players(api, tiers)
     players = list(ladder)
-    (rng or random.Random()).shuffle(players)
+    rng.shuffle(players)
     result.players = len(players)
     log(f"{len(players)} Spieler aus {', '.join(t.lower() for t in tiers)} gefunden.")
 
@@ -131,11 +139,63 @@ def crawl(
             if not store.save(parsed):
                 continue
             result.saved += 1
+            if mastery_rate > 0:
+                if result.saved % 1000 == 0:
+                    shares = store.role_shares()
+                if rng.random() < mastery_rate:
+                    sample_pool(api, store, match, shares, rng)
             if result.saved % 50 == 0:
                 log(f"  {result.saved}/{max_matches} Matches gespeichert")
             if on_saved:
                 on_saved(result.saved)
     return result
+
+
+#: Ein Champion gehört zum Pool einer Rolle, wenn er mindestens so oft in dieser Rolle gespielt wird.
+POOL_ROLE_SHARE = 0.15
+#: Spieler mit weniger Punkten auf Champions der Rolle zählen nicht (zu wenig Erfahrung für einen Pool).
+POOL_MIN_POINTS = 50_000
+
+
+def pool_size(masteries: list[dict], role: str, shares: dict[int, dict[str, float]], cover: float = 0.8) -> int | None:
+    """Wie viele Champions der Rolle `cover` der Mastery-Punkte des Spielers in dieser Rolle ausmachen."""
+    points = sorted(
+        (
+            int(m.get("championPoints") or 0)
+            for m in masteries
+            if shares.get(int(m.get("championId") or 0), {}).get(role, 0.0) >= POOL_ROLE_SHARE
+        ),
+        reverse=True,
+    )
+    total = sum(points)
+    if total < POOL_MIN_POINTS:
+        return None
+    running = 0
+    for count, value in enumerate(points, start=1):
+        running += value
+        if running >= cover * total:
+            return count
+    return len(points)
+
+
+def sample_pool(api: Api, store: Store, match: dict, shares: dict[int, dict[str, float]], rng: random.Random) -> None:
+    """Eine Pool-Stichprobe aus einem zufälligen Teilnehmer des Matches; Fehler sind egal (nur Statistik)."""
+    participants = [
+        p for p in (match.get("info") or {}).get("participants") or []
+        if p.get("puuid") and str(p.get("teamPosition") or "").lower() in ("top", "jungle", "middle", "bottom", "utility")
+    ]
+    if not participants:
+        return
+    player = rng.choice(participants)
+    role = str(player["teamPosition"]).lower()
+    try:
+        masteries = api.masteries(player["puuid"])
+    except Exception:  # noqa: BLE001 – eine fehlende Stichprobe stört nicht
+        return
+    size = pool_size(masteries or [], role, shares)
+    if size is not None:
+        platform = str((match.get("info") or {}).get("platformId") or "") or None
+        store.save_pool_sample(role, platform, size)
 
 
 def crawl_platforms(

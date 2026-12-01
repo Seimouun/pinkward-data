@@ -1,0 +1,27 @@
+# HTTPS für Website und Pinkward-Server. Caddy holt die Zertifikate selbst (Let's Encrypt), sobald die
+# DNS-Einträge pinkward.net, www.pinkward.net und api.pinkward.net auf diesen Server zeigen.
+# Keine Zugriffsprotokolle (kein `log`), so steht es auch in der Datenschutzerklärung.
+
+pinkward.net {
+	encode zstd gzip
+	root * /srv/site
+	file_server
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Alles kommt vom eigenen Server; Inline-Styles nur für Balkenbreiten in den Vorschauen
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+	}
+	@static path /fonts/* /assets/*
+	header @static Cache-Control "public, max-age=604800"
+}
+
+www.pinkward.net {
+	redir https://pinkward.net{uri} permanent
+}
+
+api.pinkward.net {
+	encode gzip
+	reverse_proxy server:8000
+}

@@ -24,6 +24,12 @@ Format (gelesen von app/src/analysis/matchups.ts):
       duos: {"<botId>:<supportId>": [Spiele, Siege]}   Bot-Lane-Duos ab `DUO_MIN_GAMES` Spielen je Patch
   }
 
+  blind["<rolle>:<championId>"] = {spread, measured, noise, q, risk, pool, games, opponents, counters}
+                                Blindpick-Sicherheit (seit Export v4, siehe blind.py): echte Streuung der Matchups
+                                in Prozentpunkten Winrate, Wahrscheinlichkeit `risk`, beim Blindpick einen Counter
+                                vorgesetzt zu bekommen, und die schlimmsten Counter [Gegner, Punkte unter Erwartung].
+                                Aus allen gespeicherten Patches (Matchups ändern sich langsamer als die Stärke).
+
 Die Lane-Differenzen stammen aus den Timeline-Schnappschüssen und erscheinen nur, wenn mindestens
 `min_games` Spiele des Matchups eine Timeline haben.
 """
@@ -35,6 +41,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .blind import blindability
 from .store import Store, version_key
 
 MATCHUP_SQL = """
@@ -318,6 +325,7 @@ def build_export(
         "builds": {},
         "matchupItems": {},
         "patchStats": {},
+        "blind": {},
     }
     if not selected:
         return data
@@ -354,6 +362,7 @@ def build_export(
         data["matchupItems"].setdefault(f"{role}:{champion_id}:{enemy_id}", []).append([int(item_id), int(games), int(wins)])
 
     _add_variants(con, data["builds"], params, min_games)
+    data["blind"] = blindability(con, min_duration_s)
 
     patch_stats: dict[str, dict[str, Any]] = data["patchStats"]
     for patch in selected:

@@ -1,0 +1,5 @@
+# Nur für den Pinkward-Server (deploy/server.Dockerfile), nicht für Crawler oder Export
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+httpx>=0.27,<1
+anthropic>=1.17,<2
